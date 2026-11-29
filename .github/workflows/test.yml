@@ -28,6 +28,9 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
+      - name: Test format patch guard
+        run: bash .github/scripts/apply-format-patch.test.sh
+
       - name: Build
         run: npm run build
 

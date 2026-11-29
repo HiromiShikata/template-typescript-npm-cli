@@ -71,43 +71,24 @@ jobs:
         with:
           name: initialize-patches
           path: ${{ runner.temp }}/patches
-      - name: Commit and push initialize changes
+      - name: Clone branch
         env:
           GH_TOKEN: ${{ secrets.GH_TOKEN }}
           BRANCH: ${{ github.ref_name }}
-          GIT_CONFIG_GLOBAL: /dev/null
-          GIT_CONFIG_NOSYSTEM: '1'
         run: |
           set -euo pipefail
-          P="$RUNNER_TEMP/patches/initialize.mbox"
-          if [ ! -s "$P" ]; then
-            echo "No initialize changes to push"
-            exit 0
-          fi
-          if git apply --numstat "$P" | awk -F'\t' '{ if (index($3, ".github") > 0 && $3 != ".github/workflows/initialize.yml") bad = 1 } END { exit bad }'; then
-            :
-          else
-            echo "Refusing to push: the initialize patch touches a path under .github/ other than .github/workflows/initialize.yml, or cannot be parsed" >&2
-            exit 1
-          fi
           AUTH="AUTHORIZATION: basic $(printf 'x-access-token:%s' "$GH_TOKEN" | base64 -w0)"
-          WORK="$RUNNER_TEMP/push-clone"
-          git -c http.extraheader="$AUTH" clone -q --depth 1 --branch "$BRANCH" "https://github.com/$GITHUB_REPOSITORY.git" "$WORK"
-          BASE=$(git -C "$WORK" rev-parse HEAD)
-          if ! git -C "$WORK" -c core.hooksPath=/dev/null -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' am -q "$P"; then
-            git -C "$WORK" am --abort || true
-            if git -C "$WORK" apply --check -R "$P"; then
-              echo "Initialize changes are already present on $BRANCH"
-              exit 0
-            fi
-            echo "Initialize patch does not apply to $BRANCH" >&2
-            exit 1
-          fi
-          if git -C "$WORK" diff --no-renames --name-only "$BASE" HEAD | awk '{ if (index($0, ".github") > 0 && $0 != ".github/workflows/initialize.yml") bad = 1 } END { exit !bad }'; then
-            echo "Refusing to push: the initialize commits touch a path under .github/ other than .github/workflows/initialize.yml" >&2
-            exit 1
-          fi
-          git -C "$WORK" -c http.extraheader="$AUTH" push -q origin "HEAD:refs/heads/$BRANCH"
+          git -c http.extraheader="$AUTH" clone -q --depth 1 --branch "$BRANCH" "https://github.com/$GITHUB_REPOSITORY.git" "$RUNNER_TEMP/push-clone"
+      - name: Apply initialize patch
+        run: bash "$RUNNER_TEMP/push-clone/.github/scripts/apply-format-patch.sh" "$RUNNER_TEMP/patches/initialize.mbox" "$RUNNER_TEMP/push-clone" .github/workflows/initialize.yml
+      - name: Push initialize changes
+        env:
+          GH_TOKEN: ${{ secrets.GH_TOKEN }}
+          BRANCH: ${{ github.ref_name }}
+        run: |
+          set -euo pipefail
+          AUTH="AUTHORIZATION: basic $(printf 'x-access-token:%s' "$GH_TOKEN" | base64 -w0)"
+          git -C "$RUNNER_TEMP/push-clone" -c http.extraheader="$AUTH" push -q origin "HEAD:refs/heads/$BRANCH"
       - name: Trigger repository-management
         if: ${{ !contains(github.event.repository.name, 'template') }}
         run: |
