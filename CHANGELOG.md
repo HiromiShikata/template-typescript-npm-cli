@@ -1,3 +1,10 @@
+## [1.2.13](https://github.com/HiromiShikata/template-typescript-npm-cli/compare/v1.2.12...v1.2.13) (2026-11-29)
+
+
+### Bug Fixes
+
+* **ci:** keep write token out of format and initialize dependency steps ([#588](https://github.com/HiromiShikata/template-typescript-npm-cli/issues/588)) ([25bf613](https://github.com/HiromiShikata/template-typescript-npm-cli/commit/25bf61376c9c9c86391e6fc600370ee09ed7c405))
+
 ## [1.2.12](https://github.com/HiromiShikata/template-typescript-npm-cli/compare/v1.2.11...v1.2.12) (2026-11-29)
 
 
