@@ -16,7 +16,7 @@ jobs:
           egress-policy: audit
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          persist-credentials: false
+          token: ${{ secrets.GH_TOKEN }}
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version: 21
@@ -25,56 +25,16 @@ jobs:
       - name: Run replace-all-words
         run: npx replace-all-words@1.1.15 ./ 'template-typescript-npm-cli' "${{ github.event.repository.name }}"
         if: ${{ github.event.repository.name }} != 'template-typescript-npm-cli'
-      - name: Stage replace-all-words changes
-        run: |
-          git add -A
-          git diff --cached --binary HEAD > "$RUNNER_TEMP/stage-1.patch"
-          git write-tree > "$RUNNER_TEMP/tree-1"
-      - name: Commit and push replace-all-words changes
-        env:
-          GH_TOKEN: ${{ secrets.GH_TOKEN }}
-          BRANCH: ${{ github.head_ref || github.ref_name }}
-          GIT_CONFIG_GLOBAL: /dev/null
-          GIT_CONFIG_NOSYSTEM: '1'
-        run: |
-          set -euo pipefail
-          if [ ! -s "$RUNNER_TEMP/stage-1.patch" ]; then
-            echo "No changes to commit"
-            exit 0
-          fi
-          AUTH="AUTHORIZATION: basic $(printf 'x-access-token:%s' "$GH_TOKEN" | base64 -w0)"
-          WORK="$RUNNER_TEMP/push-clone-1"
-          git -c http.extraheader="$AUTH" clone -q --depth 1 --branch "$BRANCH" "https://github.com/$GITHUB_REPOSITORY.git" "$WORK"
-          git -C "$WORK" apply --index "$RUNNER_TEMP/stage-1.patch"
-          git -C "$WORK" -c core.hooksPath=/dev/null -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -q -m 'autogen: replace template with repository name and remove initialize / npx replace-all-words ./ template-typescript-npm-cli ${{ github.repository }}'
-          git -C "$WORK" -c http.extraheader="$AUTH" push -q origin "HEAD:refs/heads/$BRANCH"
+      - uses: stefanzweifel/git-auto-commit-action@d0b01107b5db882071f96de5dd4b54961ea93f4c # v7.2.1
+        with:
+          commit_message: 'autogen: replace template with repository name and remove initialize / npx replace-all-words ./ template-typescript-npm-cli ${{ github.repository }}'
 
       - name: Remove job for initialize
         run: rm .github/workflows/initialize.yml
         if: ${{ !startsWith(github.event.repository.name, 'template-') }}
-      - name: Stage removal of initialize job
-        run: |
-          git add -A
-          git diff --cached --binary "$(cat "$RUNNER_TEMP/tree-1")" > "$RUNNER_TEMP/stage-2.patch"
-          git write-tree > "$RUNNER_TEMP/removal-tree"
-      - name: Commit and push removal of initialize job
-        env:
-          GH_TOKEN: ${{ secrets.GH_TOKEN }}
-          BRANCH: ${{ github.head_ref || github.ref_name }}
-          GIT_CONFIG_GLOBAL: /dev/null
-          GIT_CONFIG_NOSYSTEM: '1'
-        run: |
-          set -euo pipefail
-          if [ ! -s "$RUNNER_TEMP/stage-2.patch" ]; then
-            echo "No changes to commit"
-            exit 0
-          fi
-          AUTH="AUTHORIZATION: basic $(printf 'x-access-token:%s' "$GH_TOKEN" | base64 -w0)"
-          WORK="$RUNNER_TEMP/push-clone-2"
-          git -c http.extraheader="$AUTH" clone -q --depth 1 --branch "$BRANCH" "https://github.com/$GITHUB_REPOSITORY.git" "$WORK"
-          git -C "$WORK" apply --index "$RUNNER_TEMP/stage-2.patch"
-          git -C "$WORK" -c core.hooksPath=/dev/null -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -q -m 'autogen: remove job for initialize / rm .github/workflows/initialize.yml'
-          git -C "$WORK" -c http.extraheader="$AUTH" push -q origin "HEAD:refs/heads/$BRANCH"
+      - uses: stefanzweifel/git-auto-commit-action@d0b01107b5db882071f96de5dd4b54961ea93f4c # v7.2.1
+        with:
+          commit_message: 'autogen: remove job for initialize / rm .github/workflows/initialize.yml'
 
       - name: Trigger repository-management
         if: ${{ !contains(github.event.repository.name, 'template') }}
