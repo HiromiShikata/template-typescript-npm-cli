@@ -1,3 +1,10 @@
+## [1.2.12](https://github.com/HiromiShikata/template-typescript-npm-cli/compare/v1.2.11...v1.2.12) (2026-11-29)
+
+
+### Bug Fixes
+
+* **security:** ignore dotenv and private key files ([#586](https://github.com/HiromiShikata/template-typescript-npm-cli/issues/586)) ([d7b8c6c](https://github.com/HiromiShikata/template-typescript-npm-cli/commit/d7b8c6c772b2daeb97e03ba36400c0a722f2e02d))
+
 ## [1.2.11](https://github.com/HiromiShikata/template-typescript-npm-cli/compare/v1.2.10...v1.2.11) (2026-11-28)
 
 
