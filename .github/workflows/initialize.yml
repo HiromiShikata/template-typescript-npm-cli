@@ -94,7 +94,15 @@ jobs:
           WORK="$RUNNER_TEMP/push-clone"
           git -c http.extraheader="$AUTH" clone -q --depth 1 --branch "$BRANCH" "https://github.com/$GITHUB_REPOSITORY.git" "$WORK"
           BASE=$(git -C "$WORK" rev-parse HEAD)
-          git -C "$WORK" -c core.hooksPath=/dev/null -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' am -q "$P"
+          if ! git -C "$WORK" -c core.hooksPath=/dev/null -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' am -q "$P"; then
+            git -C "$WORK" am --abort || true
+            if git -C "$WORK" apply --check -R "$P"; then
+              echo "Initialize changes are already present on $BRANCH"
+              exit 0
+            fi
+            echo "Initialize patch does not apply to $BRANCH" >&2
+            exit 1
+          fi
           if git -C "$WORK" diff --no-renames --name-only "$BASE" HEAD | awk '{ if (index($0, ".github") > 0 && $0 != ".github/workflows/initialize.yml") bad = 1 } END { exit !bad }'; then
             echo "Refusing to push: the initialize commits touch a path under .github/ other than .github/workflows/initialize.yml" >&2
             exit 1
