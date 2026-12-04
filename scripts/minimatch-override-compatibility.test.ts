@@ -41,6 +41,28 @@ const testExcludeDirectory = path.dirname(
   require.resolve('test-exclude/package.json'),
 );
 
+type Manifest = { name?: string; version?: string };
+
+const readManifest = (directory: string): Manifest =>
+  JSON.parse(
+    fs.readFileSync(path.join(directory, 'package.json'), 'utf8'),
+  ) as Manifest;
+
+const isPatchedMinimatch = (resolvedEntryPath: string): boolean => {
+  let directory = path.dirname(resolvedEntryPath);
+  while (
+    !fs.existsSync(path.join(directory, 'package.json')) ||
+    readManifest(directory).name === undefined
+  ) {
+    directory = path.dirname(directory);
+  }
+  const manifest = readManifest(directory);
+  const [major, minor, patch] = (manifest.version ?? '').split('.').map(Number);
+  return (
+    manifest.name === 'minimatch' && major === 11 && (minor > 0 || patch >= 8)
+  );
+};
+
 const createFixtureDirectory = (): string => {
   const fixtureDirectory = fs.mkdtempSync(
     path.join(os.tmpdir(), 'minimatch-override-compatibility-'),
@@ -68,11 +90,7 @@ describe('forced minimatch compatibility for glob and test-exclude', () => {
     const minimatchPath = require.resolve('minimatch', {
       paths: [globDirectory],
     });
-    expect(
-      minimatchPath.startsWith(
-        path.join(globDirectory, 'node_modules', 'minimatch') + path.sep,
-      ),
-    ).toBe(true);
+    expect(isPatchedMinimatch(minimatchPath)).toBe(true);
     const minimatch = require(minimatchPath) as MinimatchModule;
     expect(typeof minimatch.Minimatch).toBe('function');
     expect(typeof minimatch.GLOBSTAR).toBe('symbol');
@@ -230,12 +248,8 @@ describe('forced minimatch compatibility for glob and test-exclude', () => {
     });
     expect({
       testExcludeGlobIsRootGlob: testExcludeGlobDirectory === globDirectory,
-      testExcludeMinimatch: testExcludeMinimatchPath.startsWith(
-        path.join(testExcludeDirectory, 'node_modules', 'minimatch') + path.sep,
-      ),
-      globMinimatch: globMinimatchPath.startsWith(
-        path.join(globDirectory, 'node_modules', 'minimatch') + path.sep,
-      ),
+      testExcludeMinimatch: isPatchedMinimatch(testExcludeMinimatchPath),
+      globMinimatch: isPatchedMinimatch(globMinimatchPath),
     }).toEqual({
       testExcludeGlobIsRootGlob: true,
       testExcludeMinimatch: true,
