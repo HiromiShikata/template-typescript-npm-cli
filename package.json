@@ -73,7 +73,7 @@
   },
   "overrides": {
     "glob": {
-      "minimatch": "11.0.1"
+      "minimatch": "^11.0.8"
     },
     "@jest/reporters": {
       "glob": "^14.0.2"
@@ -85,8 +85,12 @@
       "glob": "^14.0.2"
     },
     "test-exclude": {
-      "minimatch": "11.0.1",
+      "minimatch": "^11.0.8",
       "glob": "^14.0.2"
+    },
+    "cross-spawn": "^7.1.0",
+    "eslint-plugin-import-x": {
+      "minimatch": "^11.0.8"
     }
   }
 }
