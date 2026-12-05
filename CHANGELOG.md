@@ -1,3 +1,10 @@
+## [1.2.16](https://github.com/HiromiShikata/template-typescript-npm-cli/compare/v1.2.15...v1.2.16) (2026-12-05)
+
+
+### Bug Fixes
+
+* **deps:** bump cross-spawn to 7.1.1 for GHSA-w3gc-668g-rf8f ([#608](https://github.com/HiromiShikata/template-typescript-npm-cli/issues/608)) ([c05e164](https://github.com/HiromiShikata/template-typescript-npm-cli/commit/c05e1640255a1cd962c1ae9a1eacf7d7d65e598a))
+
 ## [1.2.15](https://github.com/HiromiShikata/template-typescript-npm-cli/compare/v1.2.14...v1.2.15) (2026-12-05)
 
 
