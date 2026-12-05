@@ -27,7 +27,7 @@ jobs:
 
       - name: Run replace-all-words
         run: npx replace-all-words@1.1.15 ./ 'template-typescript-npm-cli' "${{ github.event.repository.name }}"
-        if: ${{ github.event.repository.name }} != 'template-typescript-npm-cli'
+        if: ${{ github.event.repository.name != 'template-typescript-npm-cli' }}
       - name: Commit replacement
         run: |
           set -euo pipefail

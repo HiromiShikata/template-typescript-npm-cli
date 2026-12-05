@@ -27,24 +27,24 @@ Here's how you can use template-typescript-npm-cli:
 TODO: copy output of `npx template-typescript-npm-cli --help`
 
 ```
-Usage: Replace all words [options] <targetDirectoryPath> <beforeWord> <afterWord>
+Usage: Example CLI [options] <path>
+
+This is an example
 
 Arguments:
-  targetDirectoryPath  Path to the target directory where replacements are to be made
-  beforeWord           Word to be replaced throughout the target directory
-  afterWord            Word to replace the beforeWord with
+  path        Path of example
 
 Options:
-
+  -h, --help  display help for command
 ```
 
 ## Example 📖
 
-Here's a quick example to illustrate its usage:
-TODO:
+Here's a quick example to illustrate its usage. It prints the given path as a JSON string:
 
 ```
-npx template-typescript-npm-cli
+npx template-typescript-npm-cli ./some/path
+# "./some/path"
 ```
 
 ## Contributing
