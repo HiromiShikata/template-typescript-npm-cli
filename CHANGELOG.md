@@ -1,3 +1,10 @@
+## [1.2.14](https://github.com/HiromiShikata/template-typescript-npm-cli/compare/v1.2.13...v1.2.14) (2026-12-05)
+
+
+### Bug Fixes
+
+* **ci:** serialize publish, correct initialize condition, align README with CLI ([#602](https://github.com/HiromiShikata/template-typescript-npm-cli/issues/602)) ([24a7afe](https://github.com/HiromiShikata/template-typescript-npm-cli/commit/24a7afe6a9a8ffe6d707a2a469e54bd109095839))
+
 ## [1.2.13](https://github.com/HiromiShikata/template-typescript-npm-cli/compare/v1.2.12...v1.2.13) (2026-11-29)
 
 
