@@ -24,7 +24,6 @@ Welcome to template-typescript-npm-cli, this template os for npm command-line.
 ## Usage 🛠️
 
 Here's how you can use template-typescript-npm-cli:
-TODO: copy output of `npx template-typescript-npm-cli --help`
 
 ```
 Usage: Example CLI [options] <path>
