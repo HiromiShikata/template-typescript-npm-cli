@@ -1,3 +1,10 @@
+## [1.2.17](https://github.com/HiromiShikata/template-typescript-npm-cli/compare/v1.2.16...v1.2.17) (2026-12-07)
+
+
+### Bug Fixes
+
+* **deps:** bump minimatch to 11.0.10 ([#613](https://github.com/HiromiShikata/template-typescript-npm-cli/issues/613)) ([d2c2678](https://github.com/HiromiShikata/template-typescript-npm-cli/commit/d2c267865c1212296d0376a8ce6254d23b95a716))
+
 ## [1.2.16](https://github.com/HiromiShikata/template-typescript-npm-cli/compare/v1.2.15...v1.2.16) (2026-12-05)
 
 
