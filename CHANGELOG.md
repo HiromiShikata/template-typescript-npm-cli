@@ -1,3 +1,10 @@
+## [1.2.18](https://github.com/HiromiShikata/template-typescript-npm-cli/compare/v1.2.17...v1.2.18) (2026-12-07)
+
+
+### Bug Fixes
+
+* **deps:** bump minimatch to 11.0.10 for GHSA-3924-r96c-gp9w ([#612](https://github.com/HiromiShikata/template-typescript-npm-cli/issues/612)) ([9c33b6f](https://github.com/HiromiShikata/template-typescript-npm-cli/commit/9c33b6fdb063feca27c13cf916707541a635f529))
+
 ## [1.2.17](https://github.com/HiromiShikata/template-typescript-npm-cli/compare/v1.2.16...v1.2.17) (2026-12-07)
 
 
