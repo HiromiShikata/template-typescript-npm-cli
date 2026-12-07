@@ -73,7 +73,7 @@
   },
   "overrides": {
     "glob": {
-      "minimatch": "^11.0.8"
+      "minimatch": "^11.0.10"
     },
     "@jest/reporters": {
       "glob": "^14.0.2"
@@ -85,11 +85,11 @@
       "glob": "^14.0.2"
     },
     "test-exclude": {
-      "minimatch": "^11.0.8",
+      "minimatch": "^11.0.10",
       "glob": "^14.0.2"
     },
     "eslint-plugin-import-x": {
-      "minimatch": "^11.0.8"
+      "minimatch": "^11.0.10"
     }
   }
 }
