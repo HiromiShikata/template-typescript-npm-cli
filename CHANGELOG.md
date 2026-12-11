@@ -1,3 +1,10 @@
+## [1.2.19](https://github.com/HiromiShikata/template-typescript-npm-cli/compare/v1.2.18...v1.2.19) (2026-12-11)
+
+
+### Bug Fixes
+
+* **ci:** stop persisting checkout credentials in workflows ([#615](https://github.com/HiromiShikata/template-typescript-npm-cli/issues/615)) ([a85ae06](https://github.com/HiromiShikata/template-typescript-npm-cli/commit/a85ae06e617a7821f20142fe96130a3c2884993a))
+
 ## [1.2.18](https://github.com/HiromiShikata/template-typescript-npm-cli/compare/v1.2.17...v1.2.18) (2026-12-07)
 
 
