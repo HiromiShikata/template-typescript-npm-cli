@@ -1,3 +1,10 @@
+## [1.2.20](https://github.com/HiromiShikata/template-typescript-npm-cli/compare/v1.2.19...v1.2.20) (2026-12-18)
+
+
+### Bug Fixes
+
+* **ci:** remove unused security-events permission from publish job ([#622](https://github.com/HiromiShikata/template-typescript-npm-cli/issues/622)) ([3ba485c](https://github.com/HiromiShikata/template-typescript-npm-cli/commit/3ba485cad131b3656b0dec226b173bd004254b90))
+
 ## [1.2.19](https://github.com/HiromiShikata/template-typescript-npm-cli/compare/v1.2.18...v1.2.19) (2026-12-11)
 
 
