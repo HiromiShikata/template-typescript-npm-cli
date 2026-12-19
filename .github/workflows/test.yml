@@ -2,6 +2,10 @@ name: Test
 
 on:
   push:
+    branches:
+      - main
+  pull_request:
+  workflow_call:
 
 concurrency:
   group: test-${{ github.head_ref || github.ref_name }}
