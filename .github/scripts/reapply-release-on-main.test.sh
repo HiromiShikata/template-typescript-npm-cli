@@ -161,11 +161,29 @@ case_idempotent() {
   failures_before=$failures; assert_eq idempotent first-rc 0 "$rc1"; assert_eq idempotent second-rc 0 "$rc2"; assert_eq idempotent subject 'autogen: release' "$subject"; assert_eq idempotent parent "$(git -C "$root/work" rev-parse origin/main)" "$parent"; assert_eq idempotent newest-main-file 'export const second = true' "$main_file"; [ "$failures" -eq "$failures_before" ] && echo PASS idempotent || echo "FAIL idempotent"
 }
 
+case_large_unexpected_diff() {
+  local root; root=$(mktemp -d); roots+=("$root")
+  setup_case "$root"; git clone -q -b main "$root/origin.git" "$root/release"; git -C "$root/release" checkout -q -b release
+  local i name
+  for i in $(seq 1 3000); do
+    name=$(printf 'unexpected-%04d-%078d.txt' "$i" 0)
+    printf 'unexpected\n' > "$root/release/$name"
+  done
+  git_commit "$root/release" release
+  RELEASE_SHA=$(git -C "$root/release" rev-parse HEAD); git -C "$root/work" fetch -q "$root/release" "$RELEASE_SHA"
+  local before after rc out; before=$(git -C "$root/work" rev-parse HEAD)
+  set +e; out=$(cd "$root/work" && timeout 60 bash "$SCRIPT" "$RELEASE_SHA" "$BASE_SHA" 2>&1); rc=$?; set -e
+  after=$(git -C "$root/work" rev-parse HEAD)
+  failures_before=$failures; assert_eq large-unexpected-diff rc 2 "$rc"; assert_eq large-unexpected-diff head-unchanged "$before" "$after"
+  [ "$failures" -eq "$failures_before" ] && echo PASS large-unexpected-diff || { echo "FAIL large-unexpected-diff"; echo "$out"; }
+}
+
 case_unrelated_main
 case_conflicting_main
 case_extra_file
 case_invalid_tail
 case_idempotent
+case_large_unexpected_diff
 
 if [ "$failures" -ne 0 ]; then
   echo "$failures case(s) failed"
