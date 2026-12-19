@@ -80,7 +80,7 @@ assert_eq() {
 run_script() {
   local root="$1"; shift
   local out rc
-  set +e; out=$(bash "$SCRIPT" "$@" 2>&1); rc=$?; set -e
+  set +e; out=$(cd "$root/work" && GIT_AUTHOR_NAME=test GIT_AUTHOR_EMAIL=test@example.invalid GIT_COMMITTER_NAME=test GIT_COMMITTER_EMAIL=test@example.invalid bash "$SCRIPT" "$@" 2>&1); rc=$?; set -e
   SCRIPT_RC=$rc SCRIPT_OUT=$out
 }
 
@@ -97,10 +97,10 @@ case_unrelated_main() {
   before=$(git -C "$root/work" rev-parse HEAD); run_script "$root" "$RELEASE_SHA" "$BASE_SHA"; rc=$SCRIPT_RC
   subject=$(git -C "$root/work" log -1 --format=%s); parent=$(git -C "$root/work" rev-parse HEAD^ 2>/dev/null || printf '<missing>')
   other=$(git_show_or_missing "$root/work" HEAD:src/other.ts); changelog=$(git_show_or_missing "$root/work" HEAD:CHANGELOG.md); version=$(node -p "require('$root/work/package.json').version")
-  assert_eq unrelated-main rc 0 "$rc"; assert_eq unrelated-main head-changed true "$([ "$before" != "$(git -C "$root/work" rev-parse HEAD)" ] && echo true || echo false)"
+  failures_before=$failures; assert_eq unrelated-main rc 0 "$rc"; assert_eq unrelated-main head-changed true "$([ "$before" != "$(git -C "$root/work" rev-parse HEAD)" ] && echo true || echo false)"
   assert_eq unrelated-main subject 'autogen: release' "$subject"; assert_eq unrelated-main parent "$(git -C "$root/work" rev-parse origin/main)" "$parent"; assert_eq unrelated-main other 'export const other = true' "$other"
   assert_eq unrelated-main changelog "$(printf '## 2.0.0\nRelease notes\n\n%s' "$(git -C "$root/work" show origin/main:CHANGELOG.md)")" "$changelog"; assert_eq unrelated-main version 2.0.0 "$version"
-  echo PASS unrelated-main
+  [ "$failures" -eq "$failures_before" ] && echo PASS unrelated-main || echo "FAIL unrelated-main"
 }
 
 case_conflicting_main() {
@@ -122,15 +122,15 @@ EOF
   local rc changelog version deps lock lockroot
   run_script "$root" "$RELEASE_SHA" "$BASE_SHA"; rc=$SCRIPT_RC
   changelog=$(git_show_or_missing "$root/work" HEAD:CHANGELOG.md); version=$(node -p "require('$root/work/package.json').version"); deps=$(node -p "JSON.stringify(require('$root/work/package.json').dependencies)"); lock=$(node -p "require('$root/work/package-lock.json').version"); lockroot=$(node -p "require('$root/work/package-lock.json').packages[''].version")
-  assert_eq conflicting-main rc 0 "$rc"; assert_eq conflicting-main changelog "$(printf '## 2.0.0\nRelease notes\n\n%s' "$(git -C "$root/work" show origin/main:CHANGELOG.md)")" "$changelog"; assert_eq conflicting-main version 2.0.0 "$version"; assert_eq conflicting-main dependencies '{"main-dependency":"9.0.0"}' "$deps"; assert_eq conflicting-main lock-version 2.0.0 "$lock"; assert_eq conflicting-main lock-root-version 2.0.0 "$lockroot"
-  echo PASS conflicting-main
+  failures_before=$failures; assert_eq conflicting-main rc 0 "$rc"; assert_eq conflicting-main changelog "$(printf '## 2.0.0\nRelease notes\n\n%s' "$(git -C "$root/work" show origin/main:CHANGELOG.md)")" "$changelog"; assert_eq conflicting-main version 2.0.0 "$version"; assert_eq conflicting-main dependencies '{"main-dependency":"9.0.0"}' "$deps"; assert_eq conflicting-main lock-version 2.0.0 "$lock"; assert_eq conflicting-main lock-root-version 2.0.0 "$lockroot"
+  [ "$failures" -eq "$failures_before" ] && echo PASS conflicting-main || echo "FAIL conflicting-main"
 }
 
 case_extra_file() {
   local root; root=$(mktemp -d); roots+=("$root")
   setup_case "$root"; make_release "$root" true
   local before after rc; before=$(git -C "$root/work" rev-parse HEAD); run_script "$root" "$RELEASE_SHA" "$BASE_SHA"; rc=$SCRIPT_RC; after=$(git -C "$root/work" rev-parse HEAD)
-  assert_eq extra-file rc-nonzero true "$([ "$rc" -ne 0 ] && echo true || echo false)"; assert_eq extra-file head-unchanged "$before" "$after"; echo PASS extra-file
+  failures_before=$failures; assert_eq extra-file rc-nonzero true "$([ "$rc" -ne 0 ] && echo true || echo false)"; assert_eq extra-file head-unchanged "$before" "$after"; [ "$failures" -eq "$failures_before" ] && echo PASS extra-file || echo "FAIL extra-file"
 }
 
 case_invalid_tail() {
@@ -148,7 +148,7 @@ Initial release
 EOF
   git -C "$root/release" add CHANGELOG.md; git -C "$root/release" "${ID[@]}" commit -q -m release; RELEASE_SHA=$(git -C "$root/release" rev-parse HEAD); git -C "$root/work" fetch -q "$root/release" "$RELEASE_SHA"
   local before after rc; before=$(git -C "$root/work" rev-parse HEAD); run_script "$root" "$RELEASE_SHA" "$BASE_SHA"; rc=$SCRIPT_RC; after=$(git -C "$root/work" rev-parse HEAD)
-  assert_eq invalid-tail rc-nonzero true "$([ "$rc" -ne 0 ] && echo true || echo false)"; assert_eq invalid-tail head-unchanged "$before" "$after"; echo PASS invalid-tail
+  failures_before=$failures; assert_eq invalid-tail rc-nonzero true "$([ "$rc" -ne 0 ] && echo true || echo false)"; assert_eq invalid-tail head-unchanged "$before" "$after"; [ "$failures" -eq "$failures_before" ] && echo PASS invalid-tail || echo "FAIL invalid-tail"
 }
 
 case_idempotent() {
@@ -158,7 +158,7 @@ case_idempotent() {
   local rc1 rc2 subject parent main_file; run_script "$root" "$RELEASE_SHA" "$BASE_SHA"; rc1=$SCRIPT_RC
   printf 'export const second = true\n' > "$root/source/src/second.ts"; git_commit "$root/source" 'main: second move'; git -C "$root/source" push -q origin main; git -C "$root/work" fetch -q origin main
   run_script "$root" "$RELEASE_SHA" "$BASE_SHA"; rc2=$SCRIPT_RC; subject=$(git -C "$root/work" log -1 --format=%s); parent=$(git -C "$root/work" rev-parse HEAD^ 2>/dev/null || printf '<missing>'); main_file=$(git_show_or_missing "$root/work" HEAD:src/second.ts)
-  assert_eq idempotent first-rc 0 "$rc1"; assert_eq idempotent second-rc 0 "$rc2"; assert_eq idempotent subject 'autogen: release' "$subject"; assert_eq idempotent parent "$(git -C "$root/work" rev-parse origin/main)" "$parent"; assert_eq idempotent newest-main-file 'export const second = true' "$main_file"; echo PASS idempotent
+  failures_before=$failures; assert_eq idempotent first-rc 0 "$rc1"; assert_eq idempotent second-rc 0 "$rc2"; assert_eq idempotent subject 'autogen: release' "$subject"; assert_eq idempotent parent "$(git -C "$root/work" rev-parse origin/main)" "$parent"; assert_eq idempotent newest-main-file 'export const second = true' "$main_file"; [ "$failures" -eq "$failures_before" ] && echo PASS idempotent || echo "FAIL idempotent"
 }
 
 case_unrelated_main

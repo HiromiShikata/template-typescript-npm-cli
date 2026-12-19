@@ -71,21 +71,23 @@ jobs:
           RELEASE_PUSH_TOKEN: ${{ steps.app-token.outputs.token }}
         run: |
           set -euo pipefail
+          BASE_SHA=$(git rev-parse HEAD)
           if git diff --staged --quiet; then
             echo "No changes to commit"
             exit 0
           fi
           git commit -m "autogen: release"
+          RELEASE_SHA=$(git rev-parse HEAD)
           AUTH="AUTHORIZATION: basic $(printf 'x-access-token:%s' "$RELEASE_PUSH_TOKEN" | base64 -w0)"
+          cp .github/scripts/reapply-release-on-main.sh "$RUNNER_TEMP/reapply-release-on-main.sh"
           for attempt in 1 2 3; do
             if git -c "http.https://github.com/.extraheader=$AUTH" push origin HEAD:main; then
               exit 0
             fi
-            echo "Release push attempt $attempt failed; rebasing onto the latest main"
+            echo "Release push attempt $attempt failed; re-applying onto the latest main"
             git -c "http.https://github.com/.extraheader=$AUTH" fetch origin main
-            if ! git rebase origin/main; then
-              git rebase --abort
-              echo "::error::Release commit conflicts with the latest main; resolve manually" >&2
+            if ! bash "$RUNNER_TEMP/reapply-release-on-main.sh" "$RELEASE_SHA" "$BASE_SHA"; then
+              echo "::error::Could not re-apply the release onto the latest main" >&2
               exit 1
             fi
           done
