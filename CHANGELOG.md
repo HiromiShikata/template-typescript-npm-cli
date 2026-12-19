@@ -1,3 +1,10 @@
+## [1.2.21](https://github.com/HiromiShikata/template-typescript-npm-cli/compare/v1.2.20...v1.2.21) (2026-12-19)
+
+
+### Bug Fixes
+
+* **ci:** require GH_TOKEN, gate publish on tests, retry release push, run tests on pull requests ([#625](https://github.com/HiromiShikata/template-typescript-npm-cli/issues/625)) ([06e91e7](https://github.com/HiromiShikata/template-typescript-npm-cli/commit/06e91e776dd063113dbddb20913119e9070f7e44))
+
 ## [1.2.20](https://github.com/HiromiShikata/template-typescript-npm-cli/compare/v1.2.19...v1.2.20) (2026-12-18)
 
 
