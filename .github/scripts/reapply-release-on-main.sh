@@ -7,7 +7,8 @@ TEMP_DIR=$(mktemp -d)
 trap 'rm -rf "$TEMP_DIR"' EXIT
 
 changed_files=$(git diff --name-only "$BASE_SHA" "$RELEASE_SHA")
-if printf '%s\n' "$changed_files" | grep -Fxv -e CHANGELOG.md -e package.json -e package-lock.json | grep -q .; then
+extra_files=$(printf '%s\n' "$changed_files" | grep -Fxv -e CHANGELOG.md -e package.json -e package-lock.json || true)
+if [ -n "$extra_files" ]; then
   echo "::error::Release contains changes outside release files" >&2
   exit 2
 fi
