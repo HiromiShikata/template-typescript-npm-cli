@@ -12,7 +12,7 @@ Welcome to template-typescript-npm-cli, this template os for npm command-line.
 
    https://github.com/HiromiShikata/template-typescript-npm-cli/settings/actions
 
-1. Set secrets (optional)
+1. Set secrets (GH_TOKEN is required)
 
    https://github.com/HiromiShikata/template-typescript-npm-cli/settings/secrets/actions
    - [GH_TOKEN](https://github.com/settings/tokens)

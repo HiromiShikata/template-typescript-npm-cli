@@ -2,6 +2,10 @@ name: Test
 
 on:
   push:
+    branches:
+      - main
+  pull_request:
+  workflow_call:
 
 concurrency:
   group: test-${{ github.head_ref || github.ref_name }}
@@ -62,3 +66,7 @@ jobs:
           persist-credentials: false
       - name: Test format patch guard
         run: bash .github/scripts/apply-format-patch.test.sh
+      - name: Test release re-application
+        run: bash .github/scripts/reapply-release-on-main.test.sh
+      - name: Test release push retries
+        run: bash .github/scripts/publish-release-to-main.test.sh

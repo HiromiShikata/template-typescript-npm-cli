@@ -13,7 +13,13 @@ env:
   RELEASE_APP_ID: 795363
 
 jobs:
+  test:
+    uses: ./.github/workflows/test.yml
+    permissions:
+      contents: read
+
   publish:
+    needs: test
     runs-on: ubuntu-latest
     timeout-minutes: 7
     permissions:
@@ -64,9 +70,13 @@ jobs:
         env:
           RELEASE_PUSH_TOKEN: ${{ steps.app-token.outputs.token }}
         run: |
+          set -euo pipefail
           if git diff --staged --quiet; then
             echo "No changes to commit"
-          else
-            git commit -m "autogen: release"
-            git -c "http.https://github.com/.extraheader=AUTHORIZATION: basic $(printf 'x-access-token:%s' "$RELEASE_PUSH_TOKEN" | base64 -w0)" push origin HEAD:main
+            exit 0
           fi
+          BASE_SHA=$(git rev-parse HEAD)
+          git commit -m "autogen: release"
+          RELEASE_SHA=$(git rev-parse HEAD)
+          cp .github/scripts/publish-release-to-main.sh .github/scripts/reapply-release-on-main.sh "$RUNNER_TEMP/"
+          bash "$RUNNER_TEMP/publish-release-to-main.sh" "$RELEASE_SHA" "$BASE_SHA"
