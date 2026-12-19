@@ -11,8 +11,6 @@ fi
 RELEASE_SHA="$1"
 BASE_SHA="$2"
 git reset --hard "$RELEASE_SHA"
-if ! git config user.name >/dev/null; then git config user.name "github-actions[bot]"; fi
-if ! git config user.email >/dev/null; then git config user.email "41898282+github-actions[bot]@users.noreply.github.com"; fi
 AUTH="AUTHORIZATION: basic $(printf 'x-access-token:%s' "$RELEASE_PUSH_TOKEN" | base64 -w0)"
 
 for attempt in 1 2 3; do

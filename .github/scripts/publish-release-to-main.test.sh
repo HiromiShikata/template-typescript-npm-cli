@@ -90,7 +90,7 @@ run_publish() {
   local root="$1"; shift
   local out rc
   set +e
-  out=$(cd "$root/work" && RELEASE_PUSH_TOKEN=test-token timeout 60 bash "$SCRIPT" "$@" 2>&1)
+  out=$(cd "$root/work" && GIT_AUTHOR_NAME=test GIT_AUTHOR_EMAIL=test@example.invalid GIT_COMMITTER_NAME=test GIT_COMMITTER_EMAIL=test@example.invalid RELEASE_PUSH_TOKEN=test-token timeout 60 bash "$SCRIPT" "$@" 2>&1)
   rc=$?
   set -e
   SCRIPT_RC=$rc SCRIPT_OUT=$out
