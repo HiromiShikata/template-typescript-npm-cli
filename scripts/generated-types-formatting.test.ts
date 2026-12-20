@@ -7,10 +7,14 @@ function runPrettierCheck(files: string[]): {
   stdout: string;
   exitCode: number;
 } {
-  const result = spawnSync('npx', ['prettier', '--check', ...files], {
-    cwd: REPO_ROOT,
-    encoding: 'utf8',
-  });
+  const result = spawnSync(
+    path.join(REPO_ROOT, 'node_modules', '.bin', 'prettier'),
+    ['--check', ...files],
+    {
+      cwd: REPO_ROOT,
+      encoding: 'utf8',
+    },
+  );
   return {
     stdout: result.stdout + result.stderr,
     exitCode: result.status ?? 1,
