@@ -15,10 +15,10 @@ const readPackageManifest = (): PackageManifest =>
   );
 
 describe('typescript native compiler', () => {
-  test('@typescript/native is the stable TypeScript 7.0.2 package and native-preview is gone', () => {
+  test('@typescript/native is the stable TypeScript 7.1.2 package and native-preview is gone', () => {
     const manifest = readPackageManifest();
     expect(manifest.devDependencies['@typescript/native']).toBe(
-      'npm:typescript@^7.0.2',
+      'npm:typescript@^7.1.2',
     );
     expect(
       manifest.devDependencies['@typescript/native-preview'],
@@ -31,13 +31,13 @@ describe('typescript native compiler', () => {
     expect(buildScript).not.toContain('tsgo');
   });
 
-  test('the installed tsc binary executes as stable TypeScript 7.0.2', () => {
+  test('the installed tsc binary executes as stable TypeScript 7.1.2', () => {
     const output = execFileSync(
       path.join(repositoryRootPath, 'node_modules', '.bin', 'tsc'),
       ['--version'],
       { encoding: 'utf-8' },
     );
-    expect(output.trim()).toBe('Version 7.0.2');
+    expect(output.trim()).toBe('Version 7.1.2');
   });
 
   test('typescript stays on the TypeScript 6 compatibility API for ts-jest and typescript-eslint', () => {
