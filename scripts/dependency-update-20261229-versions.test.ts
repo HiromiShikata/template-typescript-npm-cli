@@ -30,9 +30,9 @@ const readInstalledVersion = (packageName: string): string => {
 
 describe('dependency update 20261229 versions', () => {
   test('minimatch version is at least 11.0.22', () => {
-    expect(
-      isAtLeastVersion(readInstalledVersion('minimatch'), '11.0.22'),
-    ).toBe(true);
+    expect(isAtLeastVersion(readInstalledVersion('minimatch'), '11.0.22')).toBe(
+      true,
+    );
   });
 
   test('glob version is at least 15.0.10', () => {
@@ -52,7 +52,10 @@ describe('dependency update 20261229 versions', () => {
 
   test('@typescript-eslint/parser version is at least 8.77.0', () => {
     expect(
-      isAtLeastVersion(readInstalledVersion('@typescript-eslint/parser'), '8.77.0'),
+      isAtLeastVersion(
+        readInstalledVersion('@typescript-eslint/parser'),
+        '8.77.0',
+      ),
     ).toBe(true);
   });
 
