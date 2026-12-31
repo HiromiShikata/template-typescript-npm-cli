@@ -1,3 +1,9 @@
+## [1.2.22](https://github.com/HiromiShikata/template-typescript-npm-cli/compare/v1.2.21...v1.2.22) (2026-12-31)
+
+### Bug Fixes
+
+* **deps:** update js-yaml to patched 3.15.3 and 4.3.3 in lockfile ([#636](https://github.com/HiromiShikata/template-typescript-npm-cli/issues/636)) ([e507f5e](https://github.com/HiromiShikata/template-typescript-npm-cli/commit/e507f5e118502c72b1a286f2975017e3cfdcf76f))
+
 ## [1.2.21](https://github.com/HiromiShikata/template-typescript-npm-cli/compare/v1.2.20...v1.2.21) (2026-12-19)
 
 
