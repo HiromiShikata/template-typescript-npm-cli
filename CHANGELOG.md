@@ -1,3 +1,9 @@
+## [1.2.23](https://github.com/HiromiShikata/template-typescript-npm-cli/compare/v1.2.22...v1.2.23) (2027-01-02)
+
+### Bug Fixes
+
+* **deps:** update glob, minimatch and @isaacs/nonrecursive-glob-match ([#637](https://github.com/HiromiShikata/template-typescript-npm-cli/issues/637)) ([a835455](https://github.com/HiromiShikata/template-typescript-npm-cli/commit/a8354550da5a3d95e94b74d369a02884f673232f))
+
 ## [1.2.22](https://github.com/HiromiShikata/template-typescript-npm-cli/compare/v1.2.21...v1.2.22) (2026-12-31)
 
 ### Bug Fixes
